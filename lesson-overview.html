@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan bài học - Dekiru Nihongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .japanese-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .word-card {
+            transition: all 0.3s ease;
+        }
+        .word-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .learned-card {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            border-left: 4px solid #28a745;
+        }
+        .studying-card {
+            background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+            border-left: 4px solid #ffc107;
+        }
+        .pending-card {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+            border-left: 4px solid #6c757d;
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <button onclick="goBack()" class="flex items-center space-x-2 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Trở về</span>
+                </button>
+                
+                <div class="text-center">
+                    <h1 class="text-2xl font-bold" id="lesson-title">Bài học</h1>
+                    <p class="text-blue-100 text-sm" id="lesson-description">Mô tả bài học</p>
+                </div>
+                
+                <div class="flex items-center space-x-3">
+                    <button onclick="startQuizFromOverview()" class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-gamepad mr-2"></i>Quiz
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Progress Summary -->
+    <div class="container mx-auto px-4 py-6">
+        <div class="bg-white rounded-xl shadow-lg p-6 mb-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800 mb-2">Tiến độ học tập</h2>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-600" id="learned-count">0</div>
+                            <div class="text-sm text-gray-500">Đã học</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-yellow-600" id="studying-count">0</div>
+                            <div class="text-sm text-gray-500">Đang học</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-gray-600" id="pending-count">0</div>
+                            <div class="text-sm text-gray-500">Chưa học</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Circular Progress -->
+                <div class="relative">
+                    <svg class="w-24 h-24 progress-ring" viewBox="0 0 100 100">
+                        <circle cx="50" cy="50" r="40" stroke="#e5e7eb" stroke-width="8" fill="none"/>
+                        <circle cx="50" cy="50" r="40" stroke="#3b82f6" stroke-width="8" fill="none"
+                                stroke-dasharray="251.2" stroke-dashoffset="251.2" id="progress-circle"/>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="text-2xl font-bold text-gray-800" id="progress-percentage">0%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter and Sort Options -->
+        <div class="bg-white rounded-xl shadow-lg p-4 mb-6">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <label class="text-sm font-medium text-gray-700">Lọc theo:</label>
+                    <select id="status-filter" onchange="applyFilters()" 
+                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg px-3 py-2">
+                        <option value="all">Tất cả</option>
+                        <option value="learned">Đã học</option>
+                        <option value="studying">Đang học</option>
+                        <option value="pending">Chưa học</option>
+                    </select>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <label class="text-sm font-medium text-gray-700">Sắp xếp:</label>
+                    <select id="sort-order" onchange="applyFilters()"
+                            class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg px-3 py-2">
+                        <option value="order">Thứ tự bài học</option>
+                        <option value="kanji">Theo Kanji</option>
+                        <option value="hiragana">Theo Hiragana</option>
+                        <option value="vietnamese">Theo nghĩa Việt</option>
+                    </select>
+                </div>
+
+                <div class="flex items-center space-x-2">
+                    <button onclick="toggleView('grid')" id="grid-view-btn" 
+                            class="p-2 rounded-lg bg-blue-500 text-white">
+                        <i class="fas fa-th-large"></i>
+                    </button>
+                    <button onclick="toggleView('list')" id="list-view-btn"
+                            class="p-2 rounded-lg bg-gray-300 text-gray-700">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Vocabulary Grid/List -->
+        <div id="vocabulary-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Vocabulary cards will be dynamically generated -->
+        </div>
+
+        <!-- Study Actions -->
+        <div class="fixed bottom-6 right-6 flex flex-col space-y-3">
+            <button onclick="studyRandomWord()" 
+                    class="bg-blue-500 hover:bg-blue-600 text-white p-4 rounded-full shadow-lg transition-all hover:scale-110">
+                <i class="fas fa-random text-xl"></i>
+            </button>
+            <button onclick="studyNextUnlearned()" 
+                    class="bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-lg transition-all hover:scale-110">
+                <i class="fas fa-play text-xl"></i>
+            </button>
+            <button onclick="reviewLearned()" 
+                    class="bg-purple-500 hover:bg-purple-600 text-white p-4 rounded-full shadow-lg transition-all hover:scale-110">
+                <i class="fas fa-redo text-xl"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-3">
+            <i class="fas fa-spinner fa-spin text-blue-500"></i>
+            <span>Đang tải...</span>
+        </div>
+    </div>
+
+    <script src="js/lesson-overview.js"></script>
+    <script src="js/audio.js"></script>
+</body>
+</html>

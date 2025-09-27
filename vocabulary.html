@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Từ vựng - Dekiru Nihongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .japanese-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .kanji-display {
+            font-size: 4rem;
+            line-height: 1;
+        }
+        .nfc-indicator {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        .example-box {
+            background: linear-gradient(45deg, #f8fafc, #e2e8f0);
+            border-left: 4px solid #3b82f6;
+        }
+        .pronunciation-button {
+            transition: all 0.3s ease;
+        }
+        .pronunciation-button:hover {
+            transform: scale(1.05);
+        }
+        .pronunciation-button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <button onclick="goBack()" class="flex items-center space-x-2 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                    <span>Trở về</span>
+                </button>
+                
+                <!-- NFC Indicator -->
+                <div id="nfc-indicator" class="hidden flex items-center space-x-2 nfc-indicator">
+                    <i class="fas fa-wifi text-green-300"></i>
+                    <span class="text-sm">Mở qua NFC</span>
+                </div>
+                
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleLearned()" id="learned-button" 
+                            class="flex items-center space-x-2 bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors">
+                        <i class="fas fa-check" id="learned-icon"></i>
+                        <span id="learned-text">Đánh dấu đã học</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Vocabulary Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
+            <!-- Kanji Display -->
+            <div class="bg-gradient-to-r from-blue-500 to-purple-600 text-white p-8 text-center">
+                <div class="japanese-font kanji-display mb-4" id="kanji-display">漢字</div>
+                <div class="flex items-center justify-center space-x-4">
+                    <div class="japanese-font text-2xl" id="hiragana-display">ひらがな</div>
+                    <button onclick="playPronunciation()" 
+                            class="pronunciation-button bg-white/20 hover:bg-white/30 p-3 rounded-full">
+                        <i class="fas fa-volume-up text-xl" id="pronunciation-icon"></i>
+                    </button>
+                </div>
+                <div class="text-sm opacity-75 mt-2" id="word-type">品詞</div>
+            </div>
+
+            <!-- Vietnamese Meaning -->
+            <div class="p-6 border-b">
+                <h2 class="text-lg font-semibold text-gray-600 mb-2">Nghĩa tiếng Việt</h2>
+                <p class="text-2xl font-bold text-gray-800" id="vietnamese-meaning">Nghĩa tiếng Việt</p>
+            </div>
+
+            <!-- Examples Section -->
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-gray-600 mb-4">Ví dụ</h3>
+                <div class="space-y-4" id="examples-container">
+                    <!-- Examples will be dynamically loaded -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="grid grid-cols-2 gap-4 mb-8">
+            <button onclick="previousWord()" id="prev-button" 
+                    class="flex items-center justify-center space-x-2 bg-gray-500 hover:bg-gray-600 text-white py-4 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-chevron-left"></i>
+                <span>Từ trước</span>
+            </button>
+            <button onclick="nextWord()" id="next-button"
+                    class="flex items-center justify-center space-x-2 bg-blue-500 hover:bg-blue-600 text-white py-4 rounded-xl transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                <span>Từ tiếp</span>
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <!-- Related Words -->
+        <div class="bg-white rounded-xl shadow-lg p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">Từ vựng cùng bài</h3>
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3" id="related-words">
+                <!-- Related words will be dynamically loaded -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-3">
+            <i class="fas fa-spinner fa-spin text-blue-500"></i>
+            <span>Đang tải...</span>
+        </div>
+    </div>
+
+    <script src="js/vocabulary.js"></script>
+    <script src="js/audio.js"></script>
+</body>
+</html>

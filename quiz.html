@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz - Dekiru Nihongo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .japanese-font {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .quiz-option {
+            transition: all 0.3s ease;
+        }
+        .quiz-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .quiz-option.correct {
+            background: linear-gradient(45deg, #d4edda, #c3e6cb);
+            border: 2px solid #28a745;
+        }
+        .quiz-option.incorrect {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+        }
+        .quiz-option.selected {
+            background: linear-gradient(45deg, #d1ecf1, #bee5eb);
+            border: 2px solid #17a2b8;
+        }
+        .progress-bar {
+            transition: width 0.5s ease;
+        }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        .bounce-animation {
+            animation: bounce 0.5s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <button onclick="exitQuiz()" class="flex items-center space-x-2 hover:bg-white/20 px-3 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-times"></i>
+                    <span>Thoát</span>
+                </button>
+                
+                <div class="text-center">
+                    <h1 class="text-xl font-bold" id="quiz-title">Quiz bài học</h1>
+                    <div class="flex items-center space-x-4 mt-1">
+                        <span class="text-sm text-blue-100" id="question-counter">Câu 1/10</span>
+                        <span class="text-sm text-blue-100" id="score-display">Điểm: 0</span>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-3">
+                    <button onclick="toggleHint()" id="hint-button" 
+                            class="bg-white/20 hover:bg-white/30 px-3 py-2 rounded-lg transition-colors hidden">
+                        <i class="fas fa-lightbulb"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Progress Bar -->
+            <div class="mt-4">
+                <div class="flex items-center justify-between text-sm text-blue-100 mb-1">
+                    <span>Tiến độ</span>
+                    <span id="progress-text">0%</span>
+                </div>
+                <div class="w-full bg-white/20 rounded-full h-2">
+                    <div class="progress-bar bg-white h-2 rounded-full" id="progress-bar" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Quiz Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Quiz Card -->
+        <div class="bg-white rounded-2xl shadow-xl p-8 mb-6" id="quiz-card">
+            <!-- Question Section -->
+            <div class="text-center mb-8">
+                <div class="text-sm text-gray-500 mb-2" id="question-type">Chọn nghĩa đúng</div>
+                <div class="japanese-font text-4xl font-bold text-gray-800 mb-4" id="question-text">漢字</div>
+                <div class="japanese-font text-xl text-gray-600" id="question-reading">ひらがな</div>
+                <button onclick="playQuestionAudio()" class="mt-4 bg-blue-500 hover:bg-blue-600 text-white px-6 py-2 rounded-lg transition-colors">
+                    <i class="fas fa-volume-up mr-2"></i>Nghe phát âm
+                </button>
+            </div>
+
+            <!-- Options Section -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6" id="options-container">
+                <!-- Options will be dynamically generated -->
+            </div>
+
+            <!-- Hint Section -->
+            <div id="hint-section" class="hidden bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded mb-6">
+                <div class="flex items-start">
+                    <i class="fas fa-lightbulb text-yellow-500 mr-3 mt-1"></i>
+                    <div>
+                        <h4 class="font-semibold text-gray-800">Gợi ý</h4>
+                        <p class="text-gray-600" id="hint-text">Gợi ý sẽ hiện ở đây</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex justify-between">
+                <button onclick="previousQuestion()" id="prev-question" 
+                        class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="fas fa-chevron-left mr-2"></i>Câu trước
+                </button>
+                <button onclick="nextQuestion()" id="next-question"
+                        class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    Câu tiếp<i class="fas fa-chevron-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Quiz Stats -->
+        <div class="grid grid-cols-3 gap-4">
+            <div class="bg-white rounded-xl p-4 text-center">
+                <div class="text-2xl font-bold text-green-600" id="correct-count">0</div>
+                <div class="text-sm text-gray-500">Đúng</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center">
+                <div class="text-2xl font-bold text-red-600" id="incorrect-count">0</div>
+                <div class="text-sm text-gray-500">Sai</div>
+            </div>
+            <div class="bg-white rounded-xl p-4 text-center">
+                <div class="text-2xl font-bold text-blue-600" id="accuracy-rate">0%</div>
+                <div class="text-sm text-gray-500">Độ chính xác</div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Quiz Complete Modal -->
+    <div id="quiz-complete-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center">
+                <div class="bounce-animation">
+                    <i class="fas fa-trophy text-6xl text-yellow-500 mb-4"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Hoàn thành Quiz!</h2>
+                
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-green-50 p-4 rounded-lg">
+                        <div class="text-2xl font-bold text-green-600" id="final-score">0</div>
+                        <div class="text-sm text-gray-500">Điểm số</div>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <div class="text-2xl font-bold text-blue-600" id="final-accuracy">0%</div>
+                        <div class="text-sm text-gray-500">Độ chính xác</div>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <button onclick="retryQuiz()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg transition-colors">
+                        <i class="fas fa-redo mr-2"></i>Làm lại
+                    </button>
+                    <button onclick="backToLesson()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-lg transition-colors">
+                        <i class="fas fa-arrow-left mr-2"></i>Về bài học
+                    </button>
+                    <button onclick="goHome()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg transition-colors">
+                        <i class="fas fa-home mr-2"></i>Trang chủ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Indicator -->
+    <div id="loading" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg p-6 flex items-center space-x-3">
+            <i class="fas fa-spinner fa-spin text-blue-500"></i>
+            <span>Đang tạo quiz...</span>
+        </div>
+    </div>
+
+    <script src="js/quiz.js"></script>
+    <script src="js/audio.js"></script>
+</body>
+</html>
